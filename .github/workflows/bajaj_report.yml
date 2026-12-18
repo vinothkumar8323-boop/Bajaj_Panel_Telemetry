@@ -18,8 +18,8 @@ on:
         required: false
         default: ''
   schedule:
-    # Runs every day at 09:00 AM IST (03:30 UTC).
-    # Note: GitHub Actions cron uses UTC (IST = UTC + 5:30).
+    Runs every day at 09:00 PM IST (03:30 UTC).
+    Note: GitHub Actions cron uses UTC (IST = UTC + 5:30).
     - cron: '30 3 * * *'
 
 jobs:
