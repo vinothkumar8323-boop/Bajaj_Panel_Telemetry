@@ -17,10 +17,12 @@ on:
         type: string
         required: false
         default: ''
+  repository_dispatch:
+    types: [run_bajaj_report]
   schedule:
-    Runs every day at 09:00 PM IST (03:30 UTC).
-    Note: GitHub Actions cron uses UTC (IST = UTC + 5:30).
-    - cron: '30 3 * * *'
+    # Runs every day at 09:00 PM IST (15:30 UTC).
+    # Note: GitHub Actions cron uses UTC (IST = UTC + 5:30).
+    - cron: '30 15 * * *'
 
 jobs:
   send-bajaj-report:
@@ -55,8 +57,8 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
         run: |
-          INSTALL_TYPE="${{ github.event.inputs.install_type || 'ALL' }}"
-          RECIPIENTS="${{ github.event.inputs.recipients || secrets.BAJAJ_RECIPIENT_EMAILS }}"
+          INSTALL_TYPE="${{ github.event.inputs.install_type || github.event.client_payload.install_type || 'ALL' }}"
+          RECIPIENTS="${{ github.event.inputs.recipients || github.event.client_payload.recipients || secrets.BAJAJ_RECIPIENT_EMAILS }}"
 
           if [ -n "$RECIPIENTS" ]; then
             python bajaj_report.py --install-type "$INSTALL_TYPE" --to "$RECIPIENTS" --send-now
