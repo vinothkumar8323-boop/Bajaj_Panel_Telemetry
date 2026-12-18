@@ -1,0 +1,75 @@
+name: Bajaj Electricals Ltd Daily Panel Report
+
+on:
+  workflow_dispatch:
+    inputs:
+      install_type:
+        description: 'Filter panels by installType (ALL, RF, or GF)'
+        type: choice
+        required: false
+        default: 'ALL'
+        options:
+          - ALL
+          - RF
+          - GF
+      recipients:
+        description: 'Override recipient emails (comma-separated, leave blank for default)'
+        type: string
+        required: false
+        default: ''
+  schedule:
+    # Runs every day at 09:00 AM IST (03:30 UTC).
+    # Note: GitHub Actions cron uses UTC (IST = UTC + 5:30).
+    - cron: '30 3 * * *'
+
+jobs:
+  send-bajaj-report:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Bajaj Electricals Ltd Telemetry Report & Send Email
+        env:
+          THINGSBOARD_HOST: ${{ secrets.THINGSBOARD_HOST || 'https://schnelliot.in' }}
+          THINGSBOARD_USERNAME: ${{ secrets.THINGSBOARD_USERNAME }}
+          THINGSBOARD_PASSWORD: ${{ secrets.THINGSBOARD_PASSWORD }}
+          SMTP_SERVER: ${{ secrets.SMTP_SERVER || 'smtp.gmail.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
+          SMTP_USE_TLS: ${{ secrets.SMTP_USE_TLS || 'true' }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+        run: |
+          INSTALL_TYPE="${{ github.event.inputs.install_type || 'ALL' }}"
+          RECIPIENTS="${{ github.event.inputs.recipients || secrets.BAJAJ_RECIPIENT_EMAILS }}"
+
+          if [ -n "$RECIPIENTS" ]; then
+            python bajaj_report.py --install-type "$INSTALL_TYPE" --to "$RECIPIENTS" --send-now
+          else
+            python bajaj_report.py --install-type "$INSTALL_TYPE" --send-now
+          fi
+
+      - name: Upload Excel & HTML Report Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bajaj-electricals-telemetry-report
+          path: |
+            bajaj_electricals_telemetry_data.xlsx
+            bajaj_electricals_report_preview.html
+          retention-days: 30

@@ -1,0 +1,21 @@
+# Environment & Secrets
+.env
+
+# Python Cache & Environment
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+env/
+venv/
+
+# Reports & Temp Preview
+*.html
+*.xlsx
+*.csv
+.email_thread_state.json
+
+# IDE Configs
+.vscode/
+.idea/
